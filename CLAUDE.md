@@ -22,6 +22,31 @@ Es un mod propio, con código nuestro, pensado para publicarse a la comunidad.
 Fuera de alcance salvo petición expresa: pantallas de carga, desbloqueo de resoluciones (el juego
 ya admite 5120×1440) y cualquier opción que nadie haya pedido.
 
+## Fases
+
+Cada fase termina con algo que el usuario puede probar en el juego. **Fase actual: 1, sin empezar.**
+
+1. **Cimientos y cinemáticas**
+   - Paquete de BepInEx instalado y arrancando con la build de referencia.
+   - Esqueleto: `Core`, `Plugin`, tests, `.editorconfig`, CI de `Core` y nombre definitivo del plugin.
+   - Plugin mínimo: carga, registra la build del juego y lee su configuración.
+   - `Core`: rectángulo centrado, encaje de vídeo sin recorte y Hor+, con sus tests.
+   - Vídeos pregrabados completos, con barras laterales.
+   - Cierre: el prólogo (`CGI_EP01_Orks`) se ve entero a 5120×1440.
+2. **Interfaz centrada**
+   - HUD de partida en todas las facciones; menús, mapa de campaña e interfaz del pintor.
+   - Aspecto objetivo ajustable y un interruptor por funcionalidad.
+   - Cierre: partida, menús, mapa de campaña y pintor con la interfaz centrada; regresión en 16:9.
+3. **Cámaras y publicación**
+   - Hor+ en la unidad del pintor, en las escenas en tiempo real (si existen) y en la cámara del
+     mapa de campaña (si hace falta).
+   - Fallo seguro en cada parche y aviso de build no probada.
+   - README con instalación y compatibilidad, licencia, zip y versión 1.0.0 en GitHub Releases.
+   - Cierre: la lista de comprobación manual completa pasa y la 1.0.0 está publicada.
+
+Si el paquete de BepInEx no arranca con la build actual, se avanza con el esqueleto y `Core`
+mientras se resuelve.
+
 ## Datos del juego
 
 - Unity 6000.3.23f1, IL2CPP (metadatos v39), HDRP, DOTS. Build de referencia: `7015.119086` (`version.txt`).
