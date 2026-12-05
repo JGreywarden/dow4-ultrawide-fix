@@ -1,0 +1,7 @@
+# This repository lives inside the game's install folder.
+# Everything is ignored by default so that game files are never committed;
+# mod files must be whitelisted explicitly below.
+/*
+
+!/.gitignore
+!/README.md
