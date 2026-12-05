@@ -6,3 +6,15 @@
 !/.gitignore
 !/README.md
 !/CLAUDE.md
+!/.editorconfig
+!/.github/
+!/global.json
+!/Directory.Build.props
+!/DoW4.SuperUltrawide.slnx
+!/src/
+!/tests/
+!/tools/
+
+# salidas de compilación dentro de las carpetas admitidas
+bin/
+obj/

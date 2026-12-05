@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DoW4.SuperUltrawide.Core/DoW4.SuperUltrawide.Core.csproj" />
+    <Project Path="src/DoW4.SuperUltrawide.Plugin/DoW4.SuperUltrawide.Plugin.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DoW4.SuperUltrawide.Core.Tests/DoW4.SuperUltrawide.Core.Tests.csproj" />
+  </Folder>
+</Solution>

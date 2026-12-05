@@ -24,15 +24,12 @@ ya admite 5120×1440) y cualquier opción que nadie haya pedido.
 
 ## Fases
 
-Cada fase termina con algo que el usuario puede probar en el juego. **Fase actual: 1, sin empezar.**
+Cada fase termina con algo que el usuario puede probar en el juego. **Fase actual: 2, sin empezar.**
 
-1. **Cimientos y cinemáticas**
-   - Paquete de BepInEx instalado y arrancando con la build de referencia.
-   - Esqueleto: `Core`, `Plugin`, tests, `.editorconfig`, CI de `Core` y nombre definitivo del plugin.
-   - Plugin mínimo: carga, registra la build del juego y lee su configuración.
-   - `Core`: rectángulo centrado, encaje de vídeo sin recorte y Hor+, con sus tests.
-   - Vídeos pregrabados completos, con barras laterales.
-   - Cierre: el prólogo (`CGI_EP01_Orks`) se ve entero a 5120×1440.
+1. **Cimientos y cinemáticas** (cerrada el 2026-12-05)
+   - Cargador propio, esqueleto con CI, `Core` con tests, plugin mínimo y vídeos pregrabados completos.
+   - Cierre verificado con capturas a 5120×1440: el prólogo (`CGI_EP01_Orks`) se ve entero con barras
+     laterales y, con la función desactivada, igual que sin el mod.
 2. **Interfaz centrada**
    - HUD de partida en todas las facciones; menús, mapa de campaña e interfaz del pintor.
    - Aspecto objetivo ajustable y un interruptor por funcionalidad.
@@ -44,20 +41,24 @@ Cada fase termina con algo que el usuario puede probar en el juego. **Fase actua
    - README con instalación y compatibilidad, licencia, zip y versión 1.0.0 en GitHub Releases.
    - Cierre: la lista de comprobación manual completa pasa y la 1.0.0 está publicada.
 
-Si el paquete de BepInEx no arranca con la build actual, se avanza con el esqueleto y `Core`
-mientras se resuelve.
-
 ## Datos del juego
 
 - Unity 6000.3.23f1, IL2CPP (metadatos v39), HDRP, DOTS. Build de referencia: `7015.119086` (`version.txt`).
+- Builds probadas: la lista está en `GameBuild.Tested` (`Core`); hoy solo la `7015.119086`.
+- Se trabaja siempre con la última build del juego; nunca se baja de versión para que algo funcione.
 - El ejecutable y `GameAssembly.dll` están en `DawnOfWar4/`; BepInEx se instala ahí.
 - El código del juego está en `Assembly-CSharp`, `KingArt.*` y `Dow4.*`.
 - Pantalla de referencia: 5120×1440.
 
+Vídeos (verificado en el juego):
+
+- `MovieManager.PlayMovie` abre la ventana `MoviePlayerWindow`; reproduce `VideoPlayerBinding` (`Assembly-CSharp`)
+  con un `VideoPlayer` en `CameraNearPlane` y `FitHorizontally`, que es lo que recorta. Clips CGI: 3840×2160.
+- `Cinematics/WholeVideoPatch` lo deja en `FitInside` desde `LateUpdate` (el enganche a `Play` no se dispara).
+- Los vídeos de tutoriales y ajustes van a texturas de 1920×1080 dentro de su ventana y no se tocan.
+
 Pistas ya localizadas (verificar antes de parchear):
 
-- Vídeos: `KingArt.Movies.MovieManager` (`PlayMovie`, `PreloadMovie`), ventana `MoviePlayerWindow`,
-  `MoviePlayerWindowViewModel`. El prólogo es el vídeo `CGI_EP01_Orks`.
 - Aspecto: `KingArt.Settings.GraphicSettingsManager.UpdateAspectRatio` elige entre diseños 16:9 y 21:9.
 - HUD: canvas `InGameHud`, con una raíz por facción (`InGameHud`, `InGameHud_ORK`, ...). Sin verificar.
 - Cámara y pintor: `Dow4.Camera`, `KingArt.RTSCamera`, `Dow4.ArmyPainter.*`.
@@ -70,15 +71,16 @@ Dónde mirar:
 - `%USERPROFILE%\AppData\LocalLow\KingArt GmbH\DawnOfWar4\Player.log`: log de Unity, con trazas que
   incluyen nombres de clases y métodos del juego.
 - `DawnOfWar4/BepInEx/LogOutput.log`: log del cargador y de nuestro plugin. Los mensajes de Unity no
-  aparecen ahí (el paquete desactiva `UnityLogListening`).
+  aparecen ahí (el cargador desactiva `UnityLogListening`).
 - `%USERPROFILE%\Documents\DawnOfWar4\game_settings.json`: ajustes del jugador.
-- `DawnOfWar4/BepInEx/interop/`: ensamblados generados con las firmas del juego; se exploran con ILSpy.
+- `DawnOfWar4/BepInEx/interop/`: ensamblados con las firmas del juego, sin cuerpos de métodos. Se listan con
+  Mono.Cecil (viene en `BepInEx/core`); el montaje de los prefabs solo se ve con un diagnóstico en el juego.
 
 ## Stack
 
 | Pieza | Elección |
 |---|---|
-| Cargador | BepInEx 6 be.793 (IL2CPP) mediante el "BepInEx Pack for Dawn of War 4" de Nexus |
+| Cargador | BepInEx 6 be.793 (IL2CPP) oficial con `LibCpp2IL` recompilado; lo monta `tools/Install-Loader.ps1` |
 | Lenguaje | C# |
 | Parcheo | Harmony + Il2CppInterop (incluidos en BepInEx) |
 | SDK | .NET SDK 10 |
@@ -90,38 +92,51 @@ Dónde mirar:
 | CI | GitHub Actions: formato, compilación y tests de `Core` |
 | Publicación | zip generado en local y subido a GitHub Releases con `gh` |
 
-El BepInEx estándar no funciona con este juego; el paquete es un requisito y no se redistribuye.
+El BepInEx estándar no arranca con este juego. `tools/Install-Loader.ps1` corrige las dos causas:
+
+- Cpp2IL rechaza el juego porque sus ~870 000 métodos genéricos superan un límite de cordura; el
+  script recompila `LibCpp2IL` (commit `558ddd9`, el de be.793) con ese límite ampliado.
+- Reenviar el log de Unity tira el juego al arrancar; el script deja `UnityLogListening = false`.
+
+El primer arranque (y el siguiente a cada parche) genera `interop` dentro del proceso del juego: tarda
+un par de minutos y puede cerrarse por falta de memoria al llegar al menú. Se relanza y va normal.
 
 ## Arquitectura
 
 ```
-src/<Mod>.Core/          lógica pura: aspecto, hor+, rectángulos, configuración
-src/<Mod>.Plugin/        arranque del plugin y parches
+src/DoW4.SuperUltrawide.Core/          lógica pura: aspecto, hor+, rectángulos, configuración
+src/DoW4.SuperUltrawide.Plugin/        arranque del plugin y parches
+    Compat/                            apaños que exige interop (atributos de nullable)
     Cinematics/
     Hud/
     Menus/
     CampaignMap/
     ArmyPainter/
-tests/<Mod>.Core.Tests/  tests de Core
+tests/DoW4.SuperUltrawide.Core.Tests/  tests de Core
+tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 ```
 
 - `Core` no referencia Unity, BepInEx ni el juego. Toda decisión o cálculo vive aquí.
-- `Plugin` solo lee el estado del juego, llama a `Core` y aplica el resultado. Sin lógica propia.
+- `Core` nunca lanza: ante datos inválidos devuelve la entrada sin cambios, que equivale a no tocar nada.
+- `Plugin` solo lee el estado del juego, llama a `Core` y aplica el resultado. Sin lógica propia. Si Unity
+  ya ofrece el modo exacto (como `FitInside` en los vídeos), se usa tal cual, sin pasar por `Core`.
 - Una carpeta por funcionalidad, cada una desactivable desde el archivo de configuración.
 - Nada de 32:9 ni 21:9 escritos a fuego: se calcula desde la resolución real y el aspecto objetivo.
 - Fallo seguro: si un parche no encuentra su objetivo, se registra un aviso y esa funcionalidad se
   desactiva. El mod nunca debe tirar el juego.
 - Al arrancar se registra la build del juego y se avisa si no es una build probada.
 - Nunca se modifican archivos del juego en disco; todo ocurre en tiempo de ejecución.
-- Las referencias a `BepInEx/core` y `BepInEx/interop` salen de una única ruta configurable.
-- El nombre `<Mod>` está por decidir. No puede ser `DoW4.UltrawideFix` ni `DoW4.CenteredHud`.
+- Las referencias a `BepInEx/core` y `BepInEx/interop` salen de `BepInExDir` (`Directory.Build.props`);
+  fuera de la carpeta del juego se cambia con la variable de entorno o con `-p:BepInExDir=...`.
+- La versión del mod vive solo en `Directory.Build.props`; el plugin la recibe como constante generada.
 
 ## Reglas de calidad
 
 - KISS, DRY y YAGNI por encima de todo. Ante la duda, la opción más simple que cumpla.
 - Funciones pequeñas: una responsabilidad, unas 20 líneas como máximo y 3 parámetros como máximo.
 - Comentarios en minúsculas y en español; explican el porqué, no el qué.
-- Código e identificadores en inglés.
+- Idioma: inglés en código e identificadores; español en comentarios, commits, README, documentación,
+  mensajes del log y conversación con el usuario.
 - Sin números mágicos: constantes con nombre.
 - Avisos del compilador tratados como errores y `nullable` activado.
 - Sin dependencias nuevas si lo resuelve el SDK o BepInEx.
@@ -136,16 +151,17 @@ tests/<Mod>.Core.Tests/  tests de Core
 
 ## Comandos
 
-Disponibles cuando exista la solución:
-
 ```powershell
+.\tools\Install-Loader.ps1          # monta el cargador; -Force para reinstalar encima
 dotnet build
 dotnet test
 dotnet format --verify-no-changes
 ```
 
-Compilar `Plugin` requiere tener el paquete de BepInEx instalado y haber arrancado el juego una vez,
-para que exista `BepInEx/interop`.
+Compilar `Plugin` requiere tener el cargador instalado y haber arrancado el juego una vez,
+para que exista `BepInEx/interop`. Cada compilación copia el plugin a `BepInEx/plugins/DoW4.SuperUltrawide/`
+(falla con el juego abierto). El juego se lanza con `steam://rungameid/2272360` y la configuración del
+mod queda en `BepInEx/config/DoW4.SuperUltrawide.cfg`.
 
 ## Git
 
@@ -159,15 +175,10 @@ para que exista `BepInEx/interop`.
    (force-push, reescribir historia) se confirman antes.
 6. Cada archivo nuevo del mod se añade a la lista blanca de `.gitignore` en el mismo commit.
 
-## Idioma
-
-- Inglés: código e identificadores.
-- Español: comentarios, commits, README, documentación y conversación con el usuario.
-
 ## Límites
 
-- No descompilar, copiar ni modificar otros mods ("Centered Main Menu and Hud", "UW Fix", el paquete
-  de BepInEx): sus permisos lo prohíben. Sus páginas públicas sí sirven como referencia.
+- No descompilar, copiar ni modificar otros mods ("Centered Main Menu and Hud", "UW Fix", el "BepInEx
+  Pack" de Nexus): sus permisos lo prohíben. Sus páginas públicas sí sirven como referencia.
 - Los ensamblados de `interop` y cualquier volcado del juego se quedan en local.
 - Pedir permiso al usuario antes de descargar cualquier herramienta o archivo.
 - El mod es solo visual y de cliente, y no distingue modos de juego. No hay política oficial sobre
@@ -179,8 +190,10 @@ para que exista `BepInEx/interop`.
 
 Borrar cada una cuando se resuelva.
 
-- ¿Arranca el paquete de BepInEx con la build `7015`? Está confirmado solo hasta la `6968`.
-- ¿Hay cinemáticas en tiempo real dentro de las misiones, además de los vídeos?
+- ¿Cómo recibe el cargador quien instale el mod: zip propio en Releases (BepInEx es LGPL-2.1 y Cpp2IL
+  MIT, con sus licencias) o solo el script? Se decide en la fase 3.
+- Hay cinemáticas en tiempo real en las misiones (`SelectionOutline.IngameCutsceneRunning`,
+  `FollowCameraPathScriptingAction`): falta ver en el juego si necesitan Hor+ (fase 3).
+- ¿Dónde caen los rótulos (*chyrons*) de los vídeos ahora que hay barras laterales? No se ha visto ninguno.
 - ¿Cómo se monta la cámara de la unidad en el pintor?
 - ¿El mapa de campaña necesita algo más que centrar su interfaz (por ejemplo, Hor+ en su cámara)?
-- Nombre definitivo del plugin.
