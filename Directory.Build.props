@@ -1,0 +1,19 @@
+<Project>
+
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <!-- única ruta a bepinex. por defecto, la instalación junto al repo; fuera de la carpeta del
+       juego se cambia con la variable de entorno BepInExDir o con -p:BepInExDir=... -->
+  <PropertyGroup Condition="'$(BepInExDir)' == ''">
+    <BepInExDir>$(MSBuildThisFileDirectory)DawnOfWar4\BepInEx</BepInExDir>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  # el plugin necesita bepinex y los ensamblados del juego, que no pueden estar en el repo:
+  # aquí solo se valida core con sus tests
+  CORE: src/DoW4.SuperUltrawide.Core
+  TESTS: tests/DoW4.SuperUltrawide.Core.Tests
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      # restaurar y compilar los tests arrastra también a core
+      - run: dotnet restore "$TESTS"
+      - run: dotnet format "$CORE" --verify-no-changes --no-restore
+      - run: dotnet format "$TESTS" --verify-no-changes --no-restore
+      - run: dotnet build "$TESTS" --no-restore
+      - run: dotnet test "$TESTS" --no-build
