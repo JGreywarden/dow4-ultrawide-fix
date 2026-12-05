@@ -1,6 +1,6 @@
-# This repository lives inside the game's install folder.
-# Everything is ignored by default so that game files are never committed;
-# mod files must be whitelisted explicitly below.
+# este repositorio vive dentro de la carpeta de instalación del juego.
+# se ignora todo por defecto para que nunca se suba un archivo del juego;
+# los archivos del mod se añaden explícitamente a la lista de abajo.
 /*
 
 !/.gitignore
