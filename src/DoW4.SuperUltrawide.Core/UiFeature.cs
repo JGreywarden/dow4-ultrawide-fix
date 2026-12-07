@@ -6,4 +6,5 @@ public enum UiFeature
     Hud,
     Menus,
     ArmyPainter,
+    LoadingScreens,
 }

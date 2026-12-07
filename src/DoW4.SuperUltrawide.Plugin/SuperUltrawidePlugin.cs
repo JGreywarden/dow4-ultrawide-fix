@@ -45,7 +45,8 @@ public sealed class SuperUltrawidePlugin : BasePlugin
     private void InstallInterface(PluginConfig config, Harmony harmony)
     {
         Log.LogInfo($"{CenteredInterface} en {config.AspectText}; hud: {State(config.IsEnabled(UiFeature.Hud))}; "
-            + $"menús: {State(config.IsEnabled(UiFeature.Menus))}; pintor: {State(config.IsEnabled(UiFeature.ArmyPainter))}");
+            + $"menús: {State(config.IsEnabled(UiFeature.Menus))}; pintor: {State(config.IsEnabled(UiFeature.ArmyPainter))}; "
+            + $"pantallas de carga: {State(config.IsEnabled(UiFeature.LoadingScreens))}");
         if (config.CentersInterface)
         {
             TryInstall(CenteredInterface, () => CenteredWindowsPatch.Install(harmony, Log, config));
@@ -81,7 +82,9 @@ public sealed class SuperUltrawidePlugin : BasePlugin
         }
         catch (Exception error)
         {
-            Log.LogWarning($"{feature} desactivada: {error.GetType().Name}: {error.Message}");
+            // harmony envuelve en su propia excepción la causa real, que es la que dice qué ha cambiado
+            var cause = error.GetBaseException();
+            Log.LogWarning($"{feature}: sin efecto, no se ha podido instalar ({cause.GetType().Name}: {cause.Message})");
         }
     }
 

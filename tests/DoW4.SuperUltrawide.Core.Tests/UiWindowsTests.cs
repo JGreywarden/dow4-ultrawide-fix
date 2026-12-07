@@ -7,6 +7,11 @@ public class UiWindowsTests
         "MenuBackground/Buttons", "MenuBackground/QuitSettingsVersionModule",
     };
 
+    private static readonly string[] LoadingScreenParts =
+    {
+        "LoreSectionContainer", "MenuModule_LoadingBar", "ParticipatingPlayers",
+    };
+
     [Theory]
     [InlineData("InGameHud", UiFeature.Hud)]
     [InlineData("PauseFeature", UiFeature.Hud)]
@@ -33,6 +38,7 @@ public class UiWindowsTests
     [InlineData("CoOpLobby", UiFeature.Menus)]
     [InlineData("MatchResult", UiFeature.Menus)]
     [InlineData("ArmyPainter", UiFeature.ArmyPainter)]
+    [InlineData("LoadingMenu", UiFeature.LoadingScreens)]
     public void KnownWindowBelongsToItsFeature(string windowId, UiFeature expected)
     {
         Assert.Equal(expected, UiWindows.LayoutOf(windowId)?.Feature);
@@ -58,12 +64,31 @@ public class UiWindowsTests
         Assert.Equal(NavigationBarParts, layout.Parts);
     }
 
+    [Fact]
+    public void LoadingScreenCentersItsTextAndBarAndShowsItsIllustrationWhole()
+    {
+        var layout = UiWindows.LayoutOf("LoadingMenu");
+
+        Assert.NotNull(layout);
+        Assert.False(layout.IsWhole);
+        Assert.Equal(LoadingScreenParts, layout.Parts);
+        Assert.Equal("BackgroundImage", layout.WholeImage);
+    }
+
+    [Theory]
+    [InlineData("InGameHud")]
+    [InlineData("MainMenuNavigation")]
+    [InlineData("ArmyPainter")]
+    public void OtherWindowsHaveNoImageToShowWhole(string windowId)
+    {
+        Assert.Null(UiWindows.LayoutOf(windowId)?.WholeImage);
+    }
+
     // ventanas a pantalla completa, ancladas al mundo o que siguen al cursor: centrarlas las rompería
     [Theory]
     [InlineData("BlackScreen")]
     [InlineData("FadeAndWaitOverlay")]
     [InlineData("BlackScreenMessage")]
-    [InlineData("LoadingMenu")]
     [InlineData("SplashScreen")]
     [InlineData("MoviePlayerWindow")]
     [InlineData("DynamicOverheadInfoWindow")]

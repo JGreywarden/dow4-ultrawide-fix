@@ -18,9 +18,9 @@ Es un mod propio, con código nuestro, pensado para publicarse a la comunidad.
 3. **Cinemáticas**: los vídeos pregrabados se ven completos, al mayor tamaño posible, con barras
    laterales en vez de recortados. Si existen escenas en tiempo real, se les aplica Hor+.
 4. **Unidad del pintor de ejércitos y fondo del menú principal**: Hor+ en su cámara, porque salen con demasiado zoom.
+5. **Pantallas de carga**: texto y barra dentro del área centrada e ilustración entera, con barras laterales.
 
-Fuera de alcance salvo petición expresa: pantallas de carga, desbloqueo de resoluciones (el juego
-ya admite 5120×1440) y cualquier opción que nadie haya pedido.
+Fuera de alcance salvo petición expresa: desbloqueo de resoluciones (ya admite 5120×1440) y opciones que nadie haya pedido.
 
 ## Fases
 
@@ -33,7 +33,7 @@ Cada fase termina con algo que el usuario puede probar en el juego. **Fase actua
      objetivo ajustable y un interruptor por funcionalidad.
    - Verificado con capturas: HUD en las cuatro facciones, menús y pintor. Falta el mapa de campaña.
 3. **Cámaras y publicación**
-   - Hor+ en la unidad del pintor y el fondo del menú (verificado con capturas); en las escenas en tiempo real, si hace falta.
+   - Hor+ en la unidad del pintor y el fondo del menú y pantallas de carga (verificado con capturas).
    - Fallo seguro en cada parche y aviso de build no probada.
    - README con instalación y compatibilidad, licencia, zip y versión 1.0.0 en GitHub Releases.
    - Cierre: la lista de comprobación manual completa pasa y la 1.0.0 está publicada.
@@ -60,12 +60,14 @@ Interfaz (verificado en el juego):
   tiene un único hijo estirado con toda su interfaz. El HUD es `InGameHud`, con un hijo por facción.
 - `Ui/CenteredWindowsPatch` estrecha ese hijo al área centrada desde `CanvasScaler.Handle` y lo recorta
   (`RectMask2D`), porque el juego esconde paneles deslizándolos fuera de la pantalla.
-- La lista blanca `UiWindows` (`Core`) decide qué ventanas se centran; cuatro siguen sin verse en el juego.
+- La lista blanca `UiWindows` (`Core`) decide qué ventanas se centran; tres siguen sin verse en el juego.
 - A 32:9 el juego usa su diseño de 21:9 (`GraphicSettingsManager.UpdateAspectRatio`) y no centra nada.
+- `LoadingMenu` (pantalla de carga): fondo negro a pantalla completa que no se toca; el texto, la barra y la lista de
+  jugadores van al área y la ilustración (16:10, `AspectRatioFitter`) pasa a `FitInParent`. `LoadingCrusadeMenu` no se ha visto.
 
 Cámaras (verificado en el juego; todas físicas, con sensor 24,89×18,66):
 
-- `CAM_Ingame_RTS` (partida) encaja con `Overscan`: ya es Hor+ de fábrica y no se toca.
+- `CAM_Ingame_RTS` (partida y escenas en tiempo real, vistas bien en el prólogo) encaja con `Overscan`: ya es Hor+ y no se toca.
 - `ArmyPainter_CAM(Clone)` y `Worldmap_CAM` (fondo del menú y mapa de campaña) encajan el ancho del sensor y a 32:9
   amplían. `Cameras/` les da el sensor del aspecto objetivo y `Overscan` en `CameraManager.Enable…Camera`. Zoom por distancia.
 
@@ -95,7 +97,7 @@ Dónde mirar:
 | Configuración y log | `ConfigFile` y logger de BepInEx |
 | Calidad | `.editorconfig`, `dotnet format`, analizadores de .NET |
 | CI | GitHub Actions: formato, compilación y tests de `Core` |
-| Publicación | zip generado en local y subido a GitHub Releases con `gh` |
+| Publicación | zip todo en uno (cargador con sus licencias y mod), generado en local y subido a GitHub Releases con `gh` |
 
 El BepInEx estándar no arranca con este juego. `tools/Install-Loader.ps1` corrige las dos causas:
 
@@ -122,7 +124,7 @@ tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 - `Core` nunca lanza: ante datos inválidos devuelve la entrada sin cambios, que equivale a no tocar nada.
 - `Plugin` solo lee el estado del juego, llama a `Core` y aplica el resultado. Sin lógica propia. Si Unity
   ya ofrece el modo exacto (como `FitInside` en los vídeos), se usa tal cual, sin pasar por `Core`.
-- Cada funcionalidad se desactiva desde la configuración; la interfaz, por grupos (HUD, menús, pintor), y las cámaras, una a una.
+- Cada funcionalidad se desactiva desde la configuración; la interfaz, por grupos (HUD, menús, pintor, pantallas de carga), y las cámaras, una a una.
 - Nada de 32:9 ni 21:9 escritos a fuego: se calcula desde la resolución real y el aspecto objetivo.
 - Fallo seguro: si un parche no encuentra su objetivo, se registra un aviso y esa funcionalidad se
   desactiva. El mod nunca debe tirar el juego.
@@ -149,7 +151,7 @@ tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 - Toda función de `Core` nace con sus tests.
 - Casos mínimos: 16:9, 21:9, 32:9 y límites (resolución más estrecha que el objetivo, valores inválidos).
 - `Plugin` no se puede probar sin el juego: se valida con una lista corta de comprobación manual
-  (cinemática, HUD en partida, menús, mapa de campaña y pintor). El 16:9 lo cubren los tests de `Core`.
+  (cinemática, HUD en partida, menús, pantalla de carga, mapa de campaña y pintor). El 16:9 lo cubren los tests de `Core`.
 - La verificación visual depende de capturas del usuario. No se da por bueno un cambio visual sin ellas.
 
 ## Comandos
@@ -186,15 +188,12 @@ abierto). Se lanza con `steam://rungameid/2272360`; la configuración queda en `
 - El mod es solo visual y de cliente, y no distingue modos de juego. No hay política oficial sobre
   mods en línea: el README debe avisar de que el uso en multijugador es bajo responsabilidad propia.
 - El README debe indicar que es incompatible con "Centered Main Menu and Hud" (mueven lo mismo).
-- Licencia: MIT propuesta, pendiente de confirmar y de añadir con la primera versión publicada.
+- Licencia: MIT, confirmada el 2026-12-07; se añade con la primera versión publicada.
 
 ## Incógnitas abiertas
 
 Borrar cada una cuando se resuelva.
 
-- ¿Cómo recibe el cargador quien instale el mod: zip propio en Releases (BepInEx es LGPL-2.1 y Cpp2IL
-  MIT, con sus licencias) o solo el script? Se decide en la fase 3.
-- Escenas en tiempo real (`TimelineSequence`): por las firmas mueven la cámara de partida, ya Hor+. Falta verlo en una misión.
 - ¿Dónde caen los rótulos (*chyrons*) de los vídeos ahora que hay barras laterales? No se ha visto ninguno.
 - Mapa de campaña: su cámara ya recibe Hor+ (es la del menú). Falta verlo y centrar su interfaz.
 - El botón de captura del pintor está deshabilitado en esta build: cuando funcione, ver si le afecta el Hor+.

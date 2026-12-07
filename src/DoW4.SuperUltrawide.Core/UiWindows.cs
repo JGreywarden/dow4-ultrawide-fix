@@ -2,7 +2,7 @@ namespace DoW4.SuperUltrawide.Core;
 
 /// <summary>
 /// Reparte las ventanas del juego entre las funcionalidades de interfaz centrada. Es una lista
-/// blanca: fundidos, pantallas de carga, vídeos, marcadores sobre las unidades, tooltips y cualquier
+/// blanca: fundidos, vídeos, marcadores sobre las unidades, tooltips y cualquier
 /// ventana que no esté en ella se quedan como están.
 /// </summary>
 public static class UiWindows
@@ -32,13 +32,17 @@ public static class UiWindows
         ["Profile"] = new(UiFeature.Menus),
         ["ProfileBadges"] = new(UiFeature.Menus),
         ["Credits"] = new(UiFeature.Menus),
+        ["MatchResult"] = new(UiFeature.Menus),
         // sin captura que las confirme (piden otro jugador o acabar una partida): se centran por
         // seguir el mismo montaje que las demás; si alguna no lo sigue, el parche la deja como está
         ["LastStand"] = new(UiFeature.Menus),
         ["LastStandResult"] = new(UiFeature.Menus),
         ["CoOpLobby"] = new(UiFeature.Menus),
-        ["MatchResult"] = new(UiFeature.Menus),
         ["ArmyPainter"] = new(UiFeature.ArmyPainter),
+        // el fondo negro debe seguir tapando toda la pantalla: solo se centran el texto, la barra de
+        // progreso y la lista de jugadores, y la ilustración se muestra entera
+        ["LoadingMenu"] = new WindowLayout(UiFeature.LoadingScreens,
+            "LoreSectionContainer", "MenuModule_LoadingBar", "ParticipatingPlayers").ShowingWhole("BackgroundImage"),
     };
 
     /// <summary>Devuelve null si la ventana no pertenece a ninguna funcionalidad y no se toca.</summary>

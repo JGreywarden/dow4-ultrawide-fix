@@ -33,6 +33,9 @@ internal sealed class PluginConfig
                 "Coloca los menús dentro del área centrada."),
             [UiFeature.ArmyPainter] = file.Bind("ArmyPainter", EnabledKey, true,
                 "Coloca la interfaz del pintor de ejércitos dentro del área centrada."),
+            [UiFeature.LoadingScreens] = file.Bind("LoadingScreens", EnabledKey, true,
+                "Coloca el texto y la barra de las pantallas de carga dentro del área centrada y "
+                + "muestra la ilustración entera, con barras a los lados, en vez de recortada."),
         };
         _armyPainterCamera = file.Bind("ArmyPainterCamera", EnabledKey, true,
             "Hor+ en la cámara de la unidad del pintor de ejércitos: en pantallas más anchas que el "
