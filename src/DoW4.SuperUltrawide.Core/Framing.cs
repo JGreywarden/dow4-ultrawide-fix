@@ -24,6 +24,22 @@ public static class Framing
     }
 
     /// <summary>
+    /// Tramo horizontal de la pantalla que ocupa el marco de <see cref="Centered"/>, en fracciones de
+    /// su ancho: la forma en que una interfaz anclada a la pantalla expresa ese marco. Con datos
+    /// inválidos o una pantalla no más ancha que el objetivo es el ancho entero.
+    /// </summary>
+    public static Extent CenteredExtent(Size screen, float targetAspect)
+    {
+        if (!screen.IsValid)
+        {
+            return Extent.Full;
+        }
+
+        var frame = Centered(screen, targetAspect);
+        return new Extent(frame.X / screen.Width, (frame.X + frame.Width) / screen.Width);
+    }
+
+    /// <summary>
     /// Encaja el contenido entero en el contenedor, sin recortarlo, al mayor tamaño posible y
     /// centrado. Lo que sobra queda como barras a los lados o arriba y abajo.
     /// </summary>
