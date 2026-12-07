@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <!-- bepinex 6 trae su propio runtime de .net 6: el plugin no puede apuntar más alto -->
@@ -21,6 +21,8 @@
     <Reference Include="$(BepInExDir)\interop\UnityEngine.VideoModule.dll" Private="false" />
     <Reference Include="$(BepInExDir)\interop\Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(BepInExDir)\interop\KingArt.Ui.Public.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\UnityEngine.UIModule.dll" Private="false" />
   </ItemGroup>
 
   <Target Name="CheckBepInEx" BeforeTargets="ResolveAssemblyReferences">

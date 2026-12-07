@@ -24,19 +24,18 @@ ya admite 5120×1440) y cualquier opción que nadie haya pedido.
 
 ## Fases
 
-Cada fase termina con algo que el usuario puede probar en el juego. **Fase actual: 2, sin empezar.**
+Cada fase termina con algo que el usuario puede probar en el juego. **Fase actual: 2, a falta del mapa de campaña.**
 
 1. **Cimientos y cinemáticas** (cerrada el 2026-12-05)
    - Cargador propio, esqueleto con CI, `Core` con tests, plugin mínimo y vídeos pregrabados completos.
-   - Cierre verificado con capturas a 5120×1440: el prólogo (`CGI_EP01_Orks`) se ve entero con barras
-     laterales y, con la función desactivada, igual que sin el mod.
+   - Cierre verificado con capturas a 5120×1440: el prólogo se ve entero, con barras laterales.
 2. **Interfaz centrada**
    - HUD de partida en todas las facciones; menús, mapa de campaña e interfaz del pintor.
    - Aspecto objetivo ajustable y un interruptor por funcionalidad.
-   - Cierre: partida, menús, mapa de campaña y pintor con la interfaz centrada; regresión en 16:9.
+   - Verificado con capturas: HUD en las cuatro facciones, menús y pintor. Falta el mapa de campaña.
+   - Cierre: partida, menús, mapa de campaña y pintor con la interfaz centrada.
 3. **Cámaras y publicación**
-   - Hor+ en la unidad del pintor, en las escenas en tiempo real (si existen) y en la cámara del
-     mapa de campaña (si hace falta).
+   - Hor+ en la unidad del pintor y, si hacen falta, en las escenas en tiempo real y el mapa de campaña.
    - Fallo seguro en cada parche y aviso de build no probada.
    - README con instalación y compatibilidad, licencia, zip y versión 1.0.0 en GitHub Releases.
    - Cierre: la lista de comprobación manual completa pasa y la 1.0.0 está publicada.
@@ -57,21 +56,26 @@ Vídeos (verificado en el juego):
 - `Cinematics/WholeVideoPatch` lo deja en `FitInside` desde `LateUpdate` (el enganche a `Play` no se dispara).
 - Los vídeos de tutoriales y ajustes van a texturas de 1920×1080 dentro de su ventana y no se tocan.
 
+Interfaz (verificado en el juego):
+
+- Cada ventana es `WindowContainer/<Id>`: un canvas a pantalla completa que nace vacío y, al cargarse,
+  tiene un único hijo estirado con toda su interfaz. El HUD es `InGameHud`, con un hijo por facción.
+- `Ui/CenteredWindowsPatch` estrecha ese hijo al área centrada desde `CanvasScaler.Handle` y lo recorta
+  (`RectMask2D`), porque el juego esconde paneles deslizándolos fuera de la pantalla.
+- La lista blanca `UiWindows` (`Core`) decide qué ventanas se centran; cuatro siguen sin verse en el juego.
+- A 32:9 el juego usa su diseño de 21:9 (`GraphicSettingsManager.UpdateAspectRatio`) y no centra nada.
+
 Pistas ya localizadas (verificar antes de parchear):
 
-- Aspecto: `KingArt.Settings.GraphicSettingsManager.UpdateAspectRatio` elige entre diseños 16:9 y 21:9.
-- HUD: canvas `InGameHud`, con una raíz por facción (`InGameHud`, `InGameHud_ORK`, ...). Sin verificar.
-- Cámara y pintor: `Dow4.Camera`, `KingArt.RTSCamera`, `Dow4.ArmyPainter.*`.
+- Cámaras: `Dow4.Camera`, `KingArt.RTSCamera`; la del pintor, `ArmyPainter_CAM(Clone)` (física, `gateFit` horizontal).
 - Mapa de campaña: `Dow4.WorldMap`, `Dow4.PlanetView`, `Assets.Code.Campaign.*`.
 - Interfaz: `KingArt.Ui` (MVVM con *bindings*), uGUI y TextMeshPro.
 - Los miembros generados por el compilador cambian de nombre en interop: `<M>b__12_0` pasa a `_M_b__12_0`.
 
 Dónde mirar:
 
-- `%USERPROFILE%\AppData\LocalLow\KingArt GmbH\DawnOfWar4\Player.log`: log de Unity, con trazas que
-  incluyen nombres de clases y métodos del juego.
-- `DawnOfWar4/BepInEx/LogOutput.log`: log del cargador y de nuestro plugin. Los mensajes de Unity no
-  aparecen ahí (el cargador desactiva `UnityLogListening`).
+- `%USERPROFILE%\AppData\LocalLow\KingArt GmbH\DawnOfWar4\Player.log`: log de Unity, con trazas del juego.
+- `DawnOfWar4/BepInEx/LogOutput.log`: log del cargador y de nuestro plugin, sin los mensajes de Unity.
 - `%USERPROFILE%\Documents\DawnOfWar4\game_settings.json`: ajustes del jugador.
 - `DawnOfWar4/BepInEx/interop/`: ensamblados con las firmas del juego, sin cuerpos de métodos. Se listan con
   Mono.Cecil (viene en `BepInEx/core`); el montaje de los prefabs solo se ve con un diagnóstico en el juego.
@@ -94,8 +98,7 @@ Dónde mirar:
 
 El BepInEx estándar no arranca con este juego. `tools/Install-Loader.ps1` corrige las dos causas:
 
-- Cpp2IL rechaza el juego porque sus ~870 000 métodos genéricos superan un límite de cordura; el
-  script recompila `LibCpp2IL` (commit `558ddd9`, el de be.793) con ese límite ampliado.
+- Cpp2IL rechaza el juego por sus ~870 000 métodos genéricos; el script recompila `LibCpp2IL` con ese límite ampliado.
 - Reenviar el log de Unity tira el juego al arrancar; el script deja `UnityLogListening = false`.
 
 El primer arranque (y el siguiente a cada parche) genera `interop` dentro del proceso del juego: tarda
@@ -107,11 +110,8 @@ un par de minutos y puede cerrarse por falta de memoria al llegar al menú. Se r
 src/DoW4.SuperUltrawide.Core/          lógica pura: aspecto, hor+, rectángulos, configuración
 src/DoW4.SuperUltrawide.Plugin/        arranque del plugin y parches
     Compat/                            apaños que exige interop (atributos de nullable)
-    Cinematics/
-    Hud/
-    Menus/
-    CampaignMap/
-    ArmyPainter/
+    Cinematics/                        vídeos pregrabados completos
+    Ui/                                interfaz centrada: un parche común a todas las ventanas
 tests/DoW4.SuperUltrawide.Core.Tests/  tests de Core
 tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 ```
@@ -120,10 +120,11 @@ tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 - `Core` nunca lanza: ante datos inválidos devuelve la entrada sin cambios, que equivale a no tocar nada.
 - `Plugin` solo lee el estado del juego, llama a `Core` y aplica el resultado. Sin lógica propia. Si Unity
   ya ofrece el modo exacto (como `FitInside` en los vídeos), se usa tal cual, sin pasar por `Core`.
-- Una carpeta por funcionalidad, cada una desactivable desde el archivo de configuración.
+- Cada funcionalidad se desactiva desde la configuración; la interfaz, por grupos (HUD, menús, pintor).
 - Nada de 32:9 ni 21:9 escritos a fuego: se calcula desde la resolución real y el aspecto objetivo.
 - Fallo seguro: si un parche no encuentra su objetivo, se registra un aviso y esa funcionalidad se
   desactiva. El mod nunca debe tirar el juego.
+- Solo se enganchan métodos con cuerpo propio: IL2CPP comparte los triviales y el enganche tira el juego.
 - Al arrancar se registra la build del juego y se avisa si no es una build probada.
 - Nunca se modifican archivos del juego en disco; todo ocurre en tiempo de ejecución.
 - Las referencias a `BepInEx/core` y `BepInEx/interop` salen de `BepInExDir` (`Directory.Build.props`);
@@ -146,7 +147,7 @@ tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 - Toda función de `Core` nace con sus tests.
 - Casos mínimos: 16:9, 21:9, 32:9 y límites (resolución más estrecha que el objetivo, valores inválidos).
 - `Plugin` no se puede probar sin el juego: se valida con una lista corta de comprobación manual
-  (cinemática, HUD en partida, menús, mapa de campaña, pintor y regresión en 16:9).
+  (cinemática, HUD en partida, menús, mapa de campaña y pintor). El 16:9 lo cubren los tests de `Core`.
 - La verificación visual depende de capturas del usuario. No se da por bueno un cambio visual sin ellas.
 
 ## Comandos
@@ -195,5 +196,4 @@ Borrar cada una cuando se resuelva.
 - Hay cinemáticas en tiempo real en las misiones (`SelectionOutline.IngameCutsceneRunning`,
   `FollowCameraPathScriptingAction`): falta ver en el juego si necesitan Hor+ (fase 3).
 - ¿Dónde caen los rótulos (*chyrons*) de los vídeos ahora que hay barras laterales? No se ha visto ninguno.
-- ¿Cómo se monta la cámara de la unidad en el pintor?
 - ¿El mapa de campaña necesita algo más que centrar su interfaz (por ejemplo, Hor+ en su cámara)?
