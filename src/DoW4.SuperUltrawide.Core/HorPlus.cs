@@ -24,6 +24,19 @@ public static class HorPlus
         return (float)(Math.Atan(halfTangent) / DegreesToHalfRadians);
     }
 
+    /// <summary>
+    /// Sensor para una cámara que encaja el ancho de su sensor en la pantalla y por eso pierde imagen
+    /// por arriba y por abajo cuando la pantalla se ensancha. El devuelto conserva el ancho y toma el
+    /// aspecto de referencia: con un encaje que meta el sensor entero en la imagen, la cámara se ve
+    /// igual hasta ese aspecto y, en pantallas más anchas, mantiene el encuadre vertical y gana imagen
+    /// por los lados. Con datos inválidos devuelve el sensor sin cambios.
+    /// </summary>
+    public static Size ReferenceSensor(Size sensor, float referenceAspect)
+    {
+        var reference = new Size(sensor.Width, sensor.Width / referenceAspect);
+        return sensor.IsValid && referenceAspect > 0 && reference.IsValid ? reference : sensor;
+    }
+
     private static bool IsFov(float degrees)
     {
         return degrees > 0 && degrees < StraightAngle;

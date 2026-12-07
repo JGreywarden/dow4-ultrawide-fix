@@ -17,25 +17,23 @@ Es un mod propio, con código nuestro, pensado para publicarse a la comunidad.
 2. **Menús, mapa de campaña e interfaz del pintor de ejércitos**: centrados en la misma área.
 3. **Cinemáticas**: los vídeos pregrabados se ven completos, al mayor tamaño posible, con barras
    laterales en vez de recortados. Si existen escenas en tiempo real, se les aplica Hor+.
-4. **Unidad del pintor de ejércitos**: Hor+ en su cámara, porque sale con demasiado zoom.
+4. **Unidad del pintor de ejércitos y fondo del menú principal**: Hor+ en su cámara, porque salen con demasiado zoom.
 
 Fuera de alcance salvo petición expresa: pantallas de carga, desbloqueo de resoluciones (el juego
 ya admite 5120×1440) y cualquier opción que nadie haya pedido.
 
 ## Fases
 
-Cada fase termina con algo que el usuario puede probar en el juego. **Fase actual: 2, a falta del mapa de campaña.**
+Cada fase termina con algo que el usuario puede probar en el juego. **Fase actual: 3; de la 2 queda el mapa de campaña.**
 
-1. **Cimientos y cinemáticas** (cerrada el 2026-12-05)
-   - Cargador propio, esqueleto con CI, `Core` con tests, plugin mínimo y vídeos pregrabados completos.
-   - Cierre verificado con capturas a 5120×1440: el prólogo se ve entero, con barras laterales.
+1. **Cimientos y cinemáticas** (cerrada el 2026-12-05): cargador propio, esqueleto con CI, `Core` con
+   tests, plugin mínimo y vídeos pregrabados completos. Verificado con capturas del prólogo a 5120×1440.
 2. **Interfaz centrada**
-   - HUD de partida en todas las facciones; menús, mapa de campaña e interfaz del pintor.
-   - Aspecto objetivo ajustable y un interruptor por funcionalidad.
+   - HUD de partida en todas las facciones; menús, mapa de campaña e interfaz del pintor, con aspecto
+     objetivo ajustable y un interruptor por funcionalidad.
    - Verificado con capturas: HUD en las cuatro facciones, menús y pintor. Falta el mapa de campaña.
-   - Cierre: partida, menús, mapa de campaña y pintor con la interfaz centrada.
 3. **Cámaras y publicación**
-   - Hor+ en la unidad del pintor y, si hacen falta, en las escenas en tiempo real y el mapa de campaña.
+   - Hor+ en la unidad del pintor y el fondo del menú (verificado con capturas); en las escenas en tiempo real, si hace falta.
    - Fallo seguro en cada parche y aviso de build no probada.
    - README con instalación y compatibilidad, licencia, zip y versión 1.0.0 en GitHub Releases.
    - Cierre: la lista de comprobación manual completa pasa y la 1.0.0 está publicada.
@@ -65,11 +63,15 @@ Interfaz (verificado en el juego):
 - La lista blanca `UiWindows` (`Core`) decide qué ventanas se centran; cuatro siguen sin verse en el juego.
 - A 32:9 el juego usa su diseño de 21:9 (`GraphicSettingsManager.UpdateAspectRatio`) y no centra nada.
 
+Cámaras (verificado en el juego; todas físicas, con sensor 24,89×18,66):
+
+- `CAM_Ingame_RTS` (partida) encaja con `Overscan`: ya es Hor+ de fábrica y no se toca.
+- `ArmyPainter_CAM(Clone)` y `Worldmap_CAM` (fondo del menú y mapa de campaña) encajan el ancho del sensor y a 32:9
+  amplían. `Cameras/` les da el sensor del aspecto objetivo y `Overscan` en `CameraManager.Enable…Camera`. Zoom por distancia.
+
 Pistas ya localizadas (verificar antes de parchear):
 
-- Cámaras: `Dow4.Camera`, `KingArt.RTSCamera`; la del pintor, `ArmyPainter_CAM(Clone)` (física, `gateFit` horizontal).
-- Mapa de campaña: `Dow4.WorldMap`, `Dow4.PlanetView`, `Assets.Code.Campaign.*`.
-- Interfaz: `KingArt.Ui` (MVVM con *bindings*), uGUI y TextMeshPro.
+- Mapa de campaña: `Dow4.WorldMap`, `Dow4.PlanetView`, `Assets.Code.Campaign.*`. Interfaz: `KingArt.Ui` (MVVM), uGUI y TextMeshPro.
 - Los miembros generados por el compilador cambian de nombre en interop: `<M>b__12_0` pasa a `_M_b__12_0`.
 
 Dónde mirar:
@@ -85,9 +87,8 @@ Dónde mirar:
 | Pieza | Elección |
 |---|---|
 | Cargador | BepInEx 6 be.793 (IL2CPP) oficial con `LibCpp2IL` recompilado; lo monta `tools/Install-Loader.ps1` |
-| Lenguaje | C# |
+| Lenguaje y SDK | C#, .NET SDK 10 |
 | Parcheo | Harmony + Il2CppInterop (incluidos en BepInEx) |
-| SDK | .NET SDK 10 |
 | `Core` | `netstandard2.1`, sin dependencias |
 | `Plugin` | `net6.0` (lo impone BepInEx), hereda de `BasePlugin` |
 | Tests | `net10.0`, xUnit con sus aserciones; sin librerías de mocks |
@@ -112,6 +113,7 @@ src/DoW4.SuperUltrawide.Plugin/        arranque del plugin y parches
     Compat/                            apaños que exige interop (atributos de nullable)
     Cinematics/                        vídeos pregrabados completos
     Ui/                                interfaz centrada: un parche común a todas las ventanas
+    Cameras/                           hor+ en las cámaras que encajan el ancho de su sensor
 tests/DoW4.SuperUltrawide.Core.Tests/  tests de Core
 tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 ```
@@ -120,7 +122,7 @@ tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 - `Core` nunca lanza: ante datos inválidos devuelve la entrada sin cambios, que equivale a no tocar nada.
 - `Plugin` solo lee el estado del juego, llama a `Core` y aplica el resultado. Sin lógica propia. Si Unity
   ya ofrece el modo exacto (como `FitInside` en los vídeos), se usa tal cual, sin pasar por `Core`.
-- Cada funcionalidad se desactiva desde la configuración; la interfaz, por grupos (HUD, menús, pintor).
+- Cada funcionalidad se desactiva desde la configuración; la interfaz, por grupos (HUD, menús, pintor), y las cámaras, una a una.
 - Nada de 32:9 ni 21:9 escritos a fuego: se calcula desde la resolución real y el aspecto objetivo.
 - Fallo seguro: si un parche no encuentra su objetivo, se registra un aviso y esa funcionalidad se
   desactiva. El mod nunca debe tirar el juego.
@@ -159,10 +161,9 @@ dotnet test
 dotnet format --verify-no-changes
 ```
 
-Compilar `Plugin` requiere tener el cargador instalado y haber arrancado el juego una vez,
-para que exista `BepInEx/interop`. Cada compilación copia el plugin a `BepInEx/plugins/DoW4.SuperUltrawide/`
-(falla con el juego abierto). El juego se lanza con `steam://rungameid/2272360` y la configuración del
-mod queda en `BepInEx/config/DoW4.SuperUltrawide.cfg`.
+Compilar `Plugin` requiere el cargador instalado y haber arrancado el juego una vez (para que exista
+`BepInEx/interop`). Cada compilación copia el plugin a `BepInEx/plugins/DoW4.SuperUltrawide/` (falla con el juego
+abierto). Se lanza con `steam://rungameid/2272360`; la configuración queda en `BepInEx/config/DoW4.SuperUltrawide.cfg`.
 
 ## Git
 
@@ -193,7 +194,7 @@ Borrar cada una cuando se resuelva.
 
 - ¿Cómo recibe el cargador quien instale el mod: zip propio en Releases (BepInEx es LGPL-2.1 y Cpp2IL
   MIT, con sus licencias) o solo el script? Se decide en la fase 3.
-- Hay cinemáticas en tiempo real en las misiones (`SelectionOutline.IngameCutsceneRunning`,
-  `FollowCameraPathScriptingAction`): falta ver en el juego si necesitan Hor+ (fase 3).
+- Escenas en tiempo real (`TimelineSequence`): por las firmas mueven la cámara de partida, ya Hor+. Falta verlo en una misión.
 - ¿Dónde caen los rótulos (*chyrons*) de los vídeos ahora que hay barras laterales? No se ha visto ninguno.
-- ¿El mapa de campaña necesita algo más que centrar su interfaz (por ejemplo, Hor+ en su cámara)?
+- Mapa de campaña: su cámara ya recibe Hor+ (es la del menú). Falta verlo y centrar su interfaz.
+- El botón de captura del pintor está deshabilitado en esta build: cuando funcione, ver si le afecta el Hor+.

@@ -14,14 +14,17 @@ internal sealed class PluginConfig
     private readonly ConfigEntry<bool> _cinematics;
     private readonly ConfigEntry<string> _targetAspect;
     private readonly Dictionary<UiFeature, ConfigEntry<bool>> _features;
+    private readonly ConfigEntry<bool> _armyPainterCamera;
+    private readonly ConfigEntry<bool> _worldMapCamera;
 
     public PluginConfig(ConfigFile file)
     {
         _cinematics = file.Bind("Cinematics", EnabledKey, true,
             "Muestra los vídeos pregrabados completos, con barras laterales, en vez de recortados.");
         _targetAspect = file.Bind("Interface", "TargetAspect", TargetAspect.Default,
-            "Aspecto del área centrada en la que se coloca la interfaz: una proporción (21:9, 16:9, "
-            + "3440:1440) o un número (2.37). Con un valor inválido la interfaz queda como en el juego.");
+            "Aspecto del área centrada en la que se coloca la interfaz y al que se ajustan las cámaras: "
+            + "una proporción (21:9, 16:9, 3440:1440) o un número (2.37). Con un valor inválido la "
+            + "interfaz y las cámaras quedan como en el juego.");
         _features = new Dictionary<UiFeature, ConfigEntry<bool>>
         {
             [UiFeature.Hud] = file.Bind("Hud", EnabledKey, true,
@@ -31,6 +34,11 @@ internal sealed class PluginConfig
             [UiFeature.ArmyPainter] = file.Bind("ArmyPainter", EnabledKey, true,
                 "Coloca la interfaz del pintor de ejércitos dentro del área centrada."),
         };
+        _armyPainterCamera = file.Bind("ArmyPainterCamera", EnabledKey, true,
+            "Hor+ en la cámara de la unidad del pintor de ejércitos: en pantallas más anchas que el "
+            + "aspecto objetivo la unidad se ve como en una pantalla de ese aspecto, en vez de ampliada.");
+        _worldMapCamera = file.Bind("WorldMapCamera", EnabledKey, true,
+            "Hor+ en la cámara del planeta que hace de fondo del menú principal y de mapa de campaña.");
     }
 
     public bool CinematicsEnabled => _cinematics.Value;
@@ -40,8 +48,14 @@ internal sealed class PluginConfig
 
     public float Aspect => TargetAspect.Parse(_targetAspect.Value);
 
+    public bool IsAspectValid => TargetAspect.IsValid(Aspect);
+
     /// <summary>Con el aspecto inválido o todo apagado no hay nada que centrar ni que enganchar.</summary>
-    public bool CentersInterface => TargetAspect.IsValid(Aspect) && _features.Values.Any(entry => entry.Value);
+    public bool CentersInterface => IsAspectValid && _features.Values.Any(entry => entry.Value);
+
+    public bool ArmyPainterCameraEnabled => _armyPainterCamera.Value;
+
+    public bool WorldMapCameraEnabled => _worldMapCamera.Value;
 
     public bool IsEnabled(UiFeature feature)
     {

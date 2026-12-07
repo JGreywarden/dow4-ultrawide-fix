@@ -23,6 +23,8 @@
     <Reference Include="$(BepInExDir)\interop\KingArt.Ui.Public.dll" Private="false" />
     <Reference Include="$(BepInExDir)\interop\UnityEngine.UI.dll" Private="false" />
     <Reference Include="$(BepInExDir)\interop\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\KingArt.RTSCamera.Public.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\KingArt.RTSCamera.Internal.dll" Private="false" />
   </ItemGroup>
 
   <Target Name="CheckBepInEx" BeforeTargets="ResolveAssemblyReferences">
