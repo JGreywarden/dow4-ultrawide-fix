@@ -9,7 +9,7 @@ namespace DoW4.SuperUltrawide.Plugin.Ui;
 
 /// <summary>
 /// El juego ancla la interfaz de cada ventana a los bordes de la pantalla, así que en pantallas muy
-/// anchas acaba en los extremos. Este parche estrecha el contenido de las ventanas de las
+/// anchas acaba en los extremos. Este parche lleva el contenido de las ventanas de las
 /// funcionalidades activadas al área centrada del aspecto objetivo.
 /// </summary>
 // se engancha a canvasscaler.handle porque unity lo llama en cada fotograma para cada canvas activo,
@@ -97,7 +97,7 @@ internal static class CenteredWindowsPatch
         var id = window.Id;
         var layout = UiWindows.LayoutOf(id);
         var enabled = layout != null && config.IsEnabled(layout.Feature) && window.IsInContainer;
-        window.Centered = enabled ? PartsOf(window, layout!) : Array.Empty<RectTransform>();
+        window.Centered = enabled ? PartsOf(window, layout!) : Array.Empty<CenteredPart>();
         window.IsWhole = enabled && layout!.IsWhole;
         if (enabled)
         {
@@ -107,27 +107,36 @@ internal static class CenteredWindowsPatch
         }
     }
 
-    // solo se centran piezas estiradas a lo ancho, que es el montaje comprobado en el juego; si falta
-    // alguna o el juego la ha cambiado, la ventana entera se deja como está
-    private static RectTransform[] PartsOf(GameWindow window, WindowLayout layout)
+    // el montaje comprobado en el juego: están todas las piezas, el contenido que se centra entero
+    // está estirado a lo ancho y la imagen que debe verse entera existe; si no, la ventana se deja como está
+    private static CenteredPart[] PartsOf(GameWindow window, WindowLayout layout)
     {
         var parts = layout.IsWhole ? new[] { window.Content } : layout.Parts.Select(window.Find).ToArray();
-        return parts.All(part => part != null && Spans(part, Extent.Full))
-            ? parts.Select(part => part!).ToArray()
-            : Array.Empty<RectTransform>();
+        var expected = parts.All(part => part != null)
+            && (!layout.IsWhole || Spans(parts[0]!, Extent.Full))
+            && (layout.WholeImage == null || window.TrackImage(layout.WholeImage));
+        return expected
+            ? parts.Select(part => new CenteredPart(part!, AnchorsOf(part!))).ToArray()
+            : Array.Empty<CenteredPart>();
     }
 
-    private static void Apply(GameWindow window, Extent extent)
+    private static void Apply(GameWindow window, Extent area)
     {
         var changed = false;
         foreach (var part in window.Centered)
         {
-            changed |= Apply(part, extent);
+            changed |= Apply(part.Rect, part.Original.Within(area));
         }
 
-        if (changed && window.IsWhole)
+        if (!changed)
         {
-            window.SetClipping(!extent.IsFull);
+            return;
+        }
+
+        window.SetImageWhole(!area.IsFull);
+        if (window.IsWhole)
+        {
+            window.SetClipping(!area.IsFull);
         }
     }
 
@@ -145,7 +154,13 @@ internal static class CenteredWindowsPatch
 
     private static bool Spans(RectTransform part, Extent extent)
     {
-        return Math.Abs(part.anchorMin.x - extent.Start) < AnchorTolerance
-            && Math.Abs(part.anchorMax.x - extent.End) < AnchorTolerance;
+        var anchors = AnchorsOf(part);
+        return Math.Abs(anchors.Start - extent.Start) < AnchorTolerance
+            && Math.Abs(anchors.End - extent.End) < AnchorTolerance;
+    }
+
+    private static Extent AnchorsOf(RectTransform part)
+    {
+        return new Extent(part.anchorMin.x, part.anchorMax.x);
     }
 }

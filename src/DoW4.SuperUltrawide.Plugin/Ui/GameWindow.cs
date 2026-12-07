@@ -11,12 +11,15 @@ internal sealed class GameWindow
 {
     private const string ContainerName = "WindowContainer";
     private const int SingleChild = 1;
+    private const AspectRatioFitter.AspectMode WholeImage = AspectRatioFitter.AspectMode.FitInParent;
 
     // se conserva el componente para que su dirección, que hace de clave, no se reutilice mientras viva
     private readonly CanvasScaler _scaler;
     private readonly Transform _root;
     private Transform? _content;
     private RectMask2D? _clip;
+    private AspectRatioFitter? _imageFitter;
+    private AspectRatioFitter.AspectMode _croppedImage;
 
     public GameWindow(CanvasScaler scaler)
     {
@@ -34,8 +37,8 @@ internal sealed class GameWindow
     /// <summary>Indica si el contenido se ha cargado en la última llamada a <see cref="Refresh"/>.</summary>
     public bool IsNew { get; private set; }
 
-    /// <summary>Piezas del contenido que se mantienen centradas; ninguna si la ventana no se toca.</summary>
-    public IReadOnlyList<RectTransform> Centered { get; set; } = Array.Empty<RectTransform>();
+    /// <summary>Piezas del contenido que se mantienen en el área centrada; ninguna si la ventana no se toca.</summary>
+    public IReadOnlyList<CenteredPart> Centered { get; set; } = Array.Empty<CenteredPart>();
 
     /// <summary>Indica si el contenido entero vive en el área centrada y debe recortarse a ella.</summary>
     public bool IsWhole { get; set; }
@@ -53,6 +56,7 @@ internal sealed class GameWindow
         }
 
         _clip = null;
+        _imageFitter = null;
         _content = _root.childCount == SingleChild ? _root.GetChild(0) : null;
         IsNew = _content is not null;
         return IsNew;
@@ -78,6 +82,32 @@ internal sealed class GameWindow
         if (_clip is not null && _clip != null)
         {
             _clip.enabled = enabled;
+        }
+    }
+
+    /// <summary>
+    /// Localiza la imagen que el juego agranda hasta cubrir la pantalla y recuerda con qué modo lo
+    /// hace. Devuelve si la imagen existe y tiene el ajuste de aspecto del que depende.
+    /// </summary>
+    public bool TrackImage(string path)
+    {
+        var image = Find(path);
+        _imageFitter = image == null ? null : image.GetComponent<AspectRatioFitter>();
+        if (_imageFitter == null)
+        {
+            return false;
+        }
+
+        _croppedImage = _imageFitter.aspectMode;
+        return true;
+    }
+
+    /// <summary>Muestra la imagen entera, con barras a los lados, o la deja como la trae el juego.</summary>
+    public void SetImageWhole(bool whole)
+    {
+        if (_imageFitter is not null && _imageFitter != null)
+        {
+            _imageFitter.aspectMode = whole ? WholeImage : _croppedImage;
         }
     }
 }
