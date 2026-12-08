@@ -29,10 +29,12 @@ public class GameBuildTests
         Assert.Null(GameBuild.Parse(versionText));
     }
 
-    [Fact]
-    public void ReferenceBuildIsTested()
+    [Theory]
+    [InlineData(ReferenceBuild)]
+    [InlineData("7037.119288")]
+    public void VerifiedBuildsAreTested(string build)
     {
-        Assert.True(GameBuild.IsTested(ReferenceBuild));
+        Assert.True(GameBuild.IsTested(build));
     }
 
     [Theory]

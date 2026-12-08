@@ -7,7 +7,7 @@ public static class GameBuild
     private const int IdSegments = 2;
 
     /// <summary>Builds con las que se ha pasado la lista de comprobación manual.</summary>
-    public static IReadOnlyList<string> Tested { get; } = new[] { "7015.119086" };
+    public static IReadOnlyList<string> Tested { get; } = new[] { "7015.119086", "7037.119288" };
 
     /// <summary>
     /// Extrae la build del contenido de version.txt, cuya primera línea tiene la forma

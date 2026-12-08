@@ -40,8 +40,8 @@ Cada fase termina con algo que el usuario puede probar en el juego. **Fase actua
 
 ## Datos del juego
 
-- Unity 6000.3.23f1, IL2CPP (metadatos v39), HDRP, DOTS. Build de referencia: `7015.119086` (`version.txt`).
-- Builds probadas: la lista está en `GameBuild.Tested` (`Core`); hoy solo la `7015.119086`.
+- Unity 6000.3.23f1, IL2CPP (metadatos v39), HDRP, DOTS. Build de referencia: `7037.119288` (`version.txt`).
+- Builds probadas: la lista está en `GameBuild.Tested` (`Core`); hoy `7015.119086` y `7037.119288`.
 - Se trabaja siempre con la última build del juego; nunca se baja de versión para que algo funcione.
 - El ejecutable y `GameAssembly.dll` están en `DawnOfWar4/`; BepInEx se instala ahí.
 - El código del juego está en `Assembly-CSharp`, `KingArt.*` y `Dow4.*`.
