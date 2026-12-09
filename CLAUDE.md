@@ -33,7 +33,7 @@ Cada fase termina con algo que el usuario puede probar en el juego. **Fase actua
      objetivo ajustable y un interruptor por funcionalidad.
    - Verificado con capturas: HUD en las cuatro facciones, menús y pintor. El mapa de campaña se centra a ciegas.
 3. **Cámaras y publicación**
-   - Hor+ en la unidad del pintor y el fondo del menú y pantallas de carga (verificado con capturas).
+   - Hor+ en la unidad del pintor y el fondo del menú, y pantallas de carga con fondo difuminado (verificado con capturas).
    - Fallo seguro en cada parche y aviso de build no probada.
    - README con instalación y compatibilidad, licencia, zip y versión 1.0.0 en GitHub Releases.
    - Cierre: la lista de comprobación manual completa pasa y la 1.0.0 está publicada.
@@ -44,8 +44,7 @@ Cada fase termina con algo que el usuario puede probar en el juego. **Fase actua
 - Builds probadas: la lista está en `GameBuild.Tested` (`Core`); hoy `7015.119086` y `7037.119288`.
 - Se trabaja siempre con la última build del juego; nunca se baja de versión para que algo funcione.
 - El ejecutable y `GameAssembly.dll` están en `DawnOfWar4/`; BepInEx se instala ahí.
-- El código del juego está en `Assembly-CSharp`, `KingArt.*` y `Dow4.*`.
-- Pantalla de referencia: 5120×1440.
+- El código del juego está en `Assembly-CSharp`, `KingArt.*` y `Dow4.*`. Pantalla de referencia: 5120×1440.
 
 Vídeos (verificado en el juego):
 
@@ -97,7 +96,7 @@ Dónde mirar:
 | Configuración y log | `ConfigFile` y logger de BepInEx |
 | Calidad | `.editorconfig`, `dotnet format`, analizadores de .NET |
 | CI | GitHub Actions: formato, compilación y tests de `Core` |
-| Publicación | zip todo en uno (cargador con sus licencias y mod), generado en local y subido a GitHub Releases con `gh` |
+| Publicación | zip todo en uno (cargador con sus licencias y mod), que se extrae junto al `.exe`; se genera en local y se sube a GitHub Releases con `gh` |
 
 El BepInEx estándar no arranca con este juego. `tools/Install-Loader.ps1` corrige las dos causas:
 
@@ -161,6 +160,7 @@ tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 dotnet build
 dotnet test
 dotnet format --verify-no-changes
+.\tools\New-Release.ps1             # deja el zip de publicación en dist\ (juego cerrado y sin la sonda)
 ```
 
 Compilar `Plugin` requiere el cargador instalado y haber arrancado el juego una vez (para que exista
@@ -188,7 +188,7 @@ abierto). Se lanza con `steam://rungameid/2272360`; la configuración queda en `
 - El mod es solo visual y de cliente, y no distingue modos de juego. No hay política oficial sobre
   mods en línea: el README debe avisar de que el uso en multijugador es bajo responsabilidad propia.
 - El README debe indicar que es incompatible con "Centered Main Menu and Hud" (mueven lo mismo).
-- Licencia: MIT, confirmada el 2026-12-07; se añade con la primera versión publicada.
+- Licencia: MIT (`LICENSE`). Las del cargador van en `THIRD-PARTY-NOTICES.md` y, con su texto, en el zip.
 
 ## Incógnitas abiertas
 
