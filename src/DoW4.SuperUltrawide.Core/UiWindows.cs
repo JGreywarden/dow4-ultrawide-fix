@@ -7,6 +7,14 @@ namespace DoW4.SuperUltrawide.Core;
 /// </summary>
 public static class UiWindows
 {
+    // el fondo negro debe seguir tapando toda la pantalla: solo se centran el texto, la barra de
+    // progreso y la lista de jugadores; la ilustración se muestra entera y los degradados que
+    // oscurecen el texto y la barra siguen llegando a los bordes de la pantalla
+    private static readonly WindowLayout LoadingScreen = new WindowLayout(UiFeature.LoadingScreens,
+            "LoreSectionContainer", "MenuModule_LoadingBar", "ParticipatingPlayers")
+        .ShowingWhole("BackgroundImage")
+        .WithBackgrounds("LoreSectionContainer", "LoreSectionContainer/Shading 2", "MenuModule_LoadingBar");
+
     // ids con los que el juego registra cada ventana (el nombre de su raíz bajo WindowContainer)
     private static readonly Dictionary<string, WindowLayout> Layouts = new(StringComparer.Ordinal)
     {
@@ -39,10 +47,14 @@ public static class UiWindows
         ["LastStandResult"] = new(UiFeature.Menus),
         ["CoOpLobby"] = new(UiFeature.Menus),
         ["ArmyPainter"] = new(UiFeature.ArmyPainter),
-        // el fondo negro debe seguir tapando toda la pantalla: solo se centran el texto, la barra de
-        // progreso y la lista de jugadores, y la ilustración se muestra entera
-        ["LoadingMenu"] = new WindowLayout(UiFeature.LoadingScreens,
-            "LoreSectionContainer", "MenuModule_LoadingBar", "ParticipatingPlayers").ShowingWhole("BackgroundImage"),
+        ["LoadingMenu"] = LoadingScreen,
+        // mapa de campaña ("crusade" en el código): no se ha visto en el juego. sus paneles y su
+        // pantalla de carga se tratan como los demás y, si no siguen el mismo montaje, el parche los
+        // deja como están; las vistas que siguen al mapa en 3d (CrusadeWorld, Crusade3DWorld) no se tocan
+        ["LoadingCrusadeMenu"] = LoadingScreen,
+        ["Crusade"] = new(UiFeature.CampaignMap),
+        ["CrusadeSelection"] = new(UiFeature.CampaignMap),
+        ["CrusadeInGameMenu"] = new(UiFeature.CampaignMap),
     };
 
     /// <summary>Devuelve null si la ventana no pertenece a ninguna funcionalidad y no se toca.</summary>

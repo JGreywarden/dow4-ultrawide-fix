@@ -4,15 +4,9 @@ namespace DoW4.SuperUltrawide.Core;
 public sealed class WindowLayout
 {
     public WindowLayout(UiFeature feature, params string[] parts)
-        : this(feature, parts, null)
-    {
-    }
-
-    private WindowLayout(UiFeature feature, IReadOnlyList<string> parts, string? wholeImage)
     {
         Feature = feature;
         Parts = parts;
-        WholeImage = wholeImage;
     }
 
     public UiFeature Feature { get; }
@@ -27,7 +21,13 @@ public sealed class WindowLayout
     /// Ruta de la imagen que el juego agranda hasta cubrir la pantalla, recortándola, y que debe verse
     /// entera, con barras a los lados. Null si la ventana no tiene ninguna.
     /// </summary>
-    public string? WholeImage { get; }
+    public string? WholeImage { get; private set; }
+
+    /// <summary>
+    /// Rutas de las imágenes que hacen de fondo de las piezas y que deben seguir llegando al borde
+    /// de la pantalla al que el juego ancló su pieza, para que no acaben de golpe en el del área.
+    /// </summary>
+    public IReadOnlyList<string> Backgrounds { get; private set; } = Array.Empty<string>();
 
     /// <summary>
     /// La ventana entera vive en el área centrada, como si la pantalla acabara en sus bordes: lo que
@@ -38,6 +38,16 @@ public sealed class WindowLayout
     /// <summary>El mismo reparto, con una imagen que debe verse entera.</summary>
     public WindowLayout ShowingWhole(string imagePath)
     {
-        return new WindowLayout(Feature, Parts, imagePath);
+        var layout = (WindowLayout)MemberwiseClone();
+        layout.WholeImage = imagePath;
+        return layout;
+    }
+
+    /// <summary>El mismo reparto, con fondos que llegan al borde de la pantalla.</summary>
+    public WindowLayout WithBackgrounds(params string[] imagePaths)
+    {
+        var layout = (WindowLayout)MemberwiseClone();
+        layout.Backgrounds = imagePaths;
+        return layout;
     }
 }

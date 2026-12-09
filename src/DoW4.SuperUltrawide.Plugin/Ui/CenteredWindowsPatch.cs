@@ -25,6 +25,7 @@ internal static class CenteredWindowsPatch
     private static ManualLogSource? _log;
     private static PluginConfig? _config;
     private static bool _disabled;
+    private static bool _backdropDisabled;
 
     public static void Install(Harmony harmony, ManualLogSource log, PluginConfig config)
     {
@@ -70,6 +71,7 @@ internal static class CenteredWindowsPatch
     {
         foreach (var key in Windows.Where(entry => !entry.Value.IsAlive).Select(entry => entry.Key).ToList())
         {
+            Windows[key].ReleaseBackdrop();
             Windows.Remove(key);
         }
     }
@@ -89,6 +91,26 @@ internal static class CenteredWindowsPatch
         if (window.Centered.Count > 0)
         {
             Apply(window, Framing.CenteredExtent(new Size(Screen.width, Screen.height), config.Aspect));
+            RefreshDecoration(window);
+        }
+    }
+
+    // los fondos son un adorno: si fallan, se renuncia a ellos sin dejar de centrar la interfaz
+    private static void RefreshDecoration(GameWindow window)
+    {
+        if (_backdropDisabled)
+        {
+            return;
+        }
+
+        try
+        {
+            window.RefreshDecoration();
+        }
+        catch (Exception error)
+        {
+            _backdropDisabled = true;
+            _log?.LogWarning($"fondos de las pantallas de carga desactivados: {error.GetType().Name}: {error.Message}");
         }
     }
 
@@ -99,6 +121,7 @@ internal static class CenteredWindowsPatch
         var enabled = layout != null && config.IsEnabled(layout.Feature) && window.IsInContainer;
         window.Centered = enabled ? PartsOf(window, layout!) : Array.Empty<CenteredPart>();
         window.IsWhole = enabled && layout!.IsWhole;
+        window.BackgroundPaths = enabled ? layout!.Backgrounds : Array.Empty<string>();
         if (enabled)
         {
             _log?.LogInfo(window.Centered.Count > 0
