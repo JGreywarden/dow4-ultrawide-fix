@@ -1,0 +1,97 @@
+﻿DoW4 Super Ultrawide
+====================
+Mod no oficial para Warhammer 40,000: Dawn of War IV en pantallas 32:9.
+https://github.com/JGreywarden/dow4-ultrawide-fix
+
+
+CÓMO INSTALARLO
+---------------
+
+1. Cierra el juego si lo tienes abierto.
+
+2. Abre la carpeta del juego:
+   en Steam, clic derecho en Dawn of War IV > Administrar > Ver archivos locales.
+   Se abre una carpeta. Dentro hay otra llamada "DawnOfWar4": ábrela.
+   Es la correcta si dentro ves el archivo "DawnOfWar4.exe".
+
+3. Copia a esa carpeta TODO lo que hay en este zip:
+   abre el zip con doble clic, pulsa Ctrl + A (seleccionar todo) y Ctrl + C (copiar).
+   Vuelve a la carpeta del paso 2 y pulsa Ctrl + V (pegar).
+
+4. Abre el juego desde Steam, como siempre.
+
+COMPRUEBA QUE ESTÁ BIEN PUESTO:
+el archivo "winhttp.dll" tiene que estar en la misma carpeta que
+"DawnOfWar4.exe", uno al lado del otro. Si no lo está, el mod no hará nada.
+
+NO USES "EXTRAER TODO" DE WINDOWS: crea una carpeta nueva con el nombre del
+zip y mete los archivos dentro, donde no sirven. Si ya lo has hecho, abre esa
+carpeta, selecciona todo lo que contiene y muévelo junto a "DawnOfWar4.exe".
+
+
+LA PRIMERA VEZ QUE ABRAS EL JUEGO
+---------------------------------
+
+- Tarda un par de minutos en aparecer. Es normal: espera y no cierres nada.
+- Hace falta conexión a internet, solo esta primera vez.
+- Puede aparecer una ventana negra con texto. Déjala abierta: si la cierras,
+  se cierra el juego.
+- Puede que el juego se cierre solo al llegar al menú. Ábrelo otra vez y ya
+  funcionará.
+
+Lo mismo ocurre la primera vez que abras el juego después de cada
+actualización suya.
+
+
+CÓMO SABER SI FUNCIONA
+----------------------
+
+En el menú principal, los botones aparecen agrupados en el centro de la
+pantalla en vez de pegados a los bordes.
+
+
+CÓMO CAMBIAR LAS OPCIONES
+-------------------------
+
+Después de abrir el juego una vez aparece el archivo
+"BepInEx\config\DoW4.SuperUltrawide.cfg". Ábrelo con el Bloc de notas: cada
+función se puede apagar poniendo "false" en vez de "true". Guarda el archivo
+y vuelve a abrir el juego.
+
+
+CÓMO ACTUALIZAR EL MOD
+----------------------
+
+Repite los pasos de la instalación con el zip nuevo y, cuando Windows
+pregunte, elige reemplazar los archivos. Tus opciones se conservan.
+
+
+CÓMO QUITARLO
+-------------
+
+Borra de la carpeta donde está "DawnOfWar4.exe":
+  - los archivos "winhttp.dll", "doorstop_config.ini" y ".doorstop_version"
+  - las carpetas "dotnet" y "BepInEx"
+  - este archivo
+
+Si solo quieres apagarlo un rato, cambia el nombre de "winhttp.dll" por
+"winhttp.dll.off". Para volver a encenderlo, devuélvele su nombre.
+El mod no cambia ningún archivo del juego.
+
+
+AVISOS
+------
+
+- Partidas en línea: el mod solo cambia lo que ves en tu pantalla, pero no
+  hay una norma oficial sobre mods en partidas en línea. Si lo usas en
+  línea, es bajo tu responsabilidad.
+- No lo uses junto al mod "Centered Main Menu and Hud": los dos mueven las
+  mismas cosas.
+- Si algo falla, cuéntalo en la página del proyecto con una captura y el
+  archivo "BepInEx\LogOutput.log".
+
+Licencia del mod: MIT. Las licencias de los programas que lo acompañan están
+en la carpeta "BepInEx\plugins\DoW4.SuperUltrawide".
+
+Proyecto hecho por fans, sin relación con los desarrolladores ni los editores
+del juego. Este zip no contiene archivos del juego.
