@@ -29,4 +29,16 @@ public readonly struct Extent
         var placed = new Extent(area.Start + (Start * length), area.Start + (End * length));
         return float.IsFinite(placed.Start) && float.IsFinite(placed.End) ? placed : this;
     }
+
+    /// <summary>
+    /// Este tramo, el de una pieza ya colocada en el área, alargado hasta el borde de la pantalla
+    /// por cada lado en el que el juego la había anclado a él. Es el sitio del fondo de la pieza,
+    /// que debe seguir llegando al borde aunque su contenido se quede en el área centrada.
+    /// </summary>
+    public Extent ReachingEdgesOf(Extent original)
+    {
+        return new Extent(
+            original.Start <= Full.Start ? Full.Start : Start,
+            original.End >= Full.End ? Full.End : End);
+    }
 }

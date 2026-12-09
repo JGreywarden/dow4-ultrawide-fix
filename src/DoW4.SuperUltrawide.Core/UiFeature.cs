@@ -7,4 +7,5 @@ public enum UiFeature
     Menus,
     ArmyPainter,
     LoadingScreens,
+    CampaignMap,
 }

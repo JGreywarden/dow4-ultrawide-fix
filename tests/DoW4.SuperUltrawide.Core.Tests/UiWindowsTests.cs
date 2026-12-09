@@ -39,6 +39,10 @@ public class UiWindowsTests
     [InlineData("MatchResult", UiFeature.Menus)]
     [InlineData("ArmyPainter", UiFeature.ArmyPainter)]
     [InlineData("LoadingMenu", UiFeature.LoadingScreens)]
+    [InlineData("LoadingCrusadeMenu", UiFeature.LoadingScreens)]
+    [InlineData("Crusade", UiFeature.CampaignMap)]
+    [InlineData("CrusadeSelection", UiFeature.CampaignMap)]
+    [InlineData("CrusadeInGameMenu", UiFeature.CampaignMap)]
     public void KnownWindowBelongsToItsFeature(string windowId, UiFeature expected)
     {
         Assert.Equal(expected, UiWindows.LayoutOf(windowId)?.Feature);
@@ -64,15 +68,33 @@ public class UiWindowsTests
         Assert.Equal(NavigationBarParts, layout.Parts);
     }
 
-    [Fact]
-    public void LoadingScreenCentersItsTextAndBarAndShowsItsIllustrationWhole()
+    [Theory]
+    [InlineData("LoadingMenu")]
+    [InlineData("LoadingCrusadeMenu")]
+    public void LoadingScreenCentersItsTextAndBarAndShowsItsIllustrationWhole(string windowId)
     {
-        var layout = UiWindows.LayoutOf("LoadingMenu");
+        var layout = UiWindows.LayoutOf(windowId);
 
         Assert.NotNull(layout);
         Assert.False(layout.IsWhole);
         Assert.Equal(LoadingScreenParts, layout.Parts);
         Assert.Equal("BackgroundImage", layout.WholeImage);
+    }
+
+    [Fact]
+    public void LoadingScreenBackgroundsBelongToItsCenteredParts()
+    {
+        var layout = UiWindows.LayoutOf("LoadingMenu");
+
+        Assert.NotNull(layout);
+        Assert.NotEmpty(layout.Backgrounds);
+        Assert.All(layout.Backgrounds, path => Assert.Contains(path.Split('/')[0], layout.Parts));
+    }
+
+    [Fact]
+    public void WindowsCenteredWholeHaveNoBackgroundsToExtend()
+    {
+        Assert.Empty(UiWindows.LayoutOf("InGameHud")!.Backgrounds);
     }
 
     [Theory]
@@ -94,6 +116,8 @@ public class UiWindowsTests
     [InlineData("DynamicOverheadInfoWindow")]
     [InlineData("DynamicTutorialMarker")]
     [InlineData("BaseTooltip")]
+    [InlineData("CrusadeWorld")]
+    [InlineData("Crusade3DWorld")]
     public void FullScreenAndWorldWindowsAreNeverTouched(string windowId)
     {
         Assert.Null(UiWindows.LayoutOf(windowId));

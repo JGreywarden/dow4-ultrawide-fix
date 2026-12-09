@@ -18,8 +18,12 @@ internal sealed class GameWindow
     private readonly Transform _root;
     private Transform? _content;
     private RectMask2D? _clip;
+    private Image? _image;
     private AspectRatioFitter? _imageFitter;
     private AspectRatioFitter.AspectMode _croppedImage;
+    private bool _imageIsWhole;
+    private BlurredBackdrop? _backdrop;
+    private List<ExtendedBackground>? _backgrounds;
 
     public GameWindow(CanvasScaler scaler)
     {
@@ -43,6 +47,9 @@ internal sealed class GameWindow
     /// <summary>Indica si el contenido entero vive en el área centrada y debe recortarse a ella.</summary>
     public bool IsWhole { get; set; }
 
+    /// <summary>Rutas de los fondos de las piezas centradas que deben llegar al borde de la pantalla.</summary>
+    public IReadOnlyList<string> BackgroundPaths { get; set; } = Array.Empty<string>();
+
     public RectTransform? Content => _content?.TryCast<RectTransform>();
 
     /// <summary>Busca el contenido si no lo hay o si el juego lo ha destruido. Devuelve si lo tiene.</summary>
@@ -56,7 +63,11 @@ internal sealed class GameWindow
         }
 
         _clip = null;
+        _image = null;
         _imageFitter = null;
+        _imageIsWhole = false;
+        _backgrounds = null;
+        ReleaseBackdrop();
         _content = _root.childCount == SingleChild ? _root.GetChild(0) : null;
         IsNew = _content is not null;
         return IsNew;
@@ -92,8 +103,9 @@ internal sealed class GameWindow
     public bool TrackImage(string path)
     {
         var image = Find(path);
+        _image = image == null ? null : image.GetComponent<Image>();
         _imageFitter = image == null ? null : image.GetComponent<AspectRatioFitter>();
-        if (_imageFitter == null)
+        if (_image == null || _imageFitter == null)
         {
             return false;
         }
@@ -108,6 +120,49 @@ internal sealed class GameWindow
         if (_imageFitter is not null && _imageFitter != null)
         {
             _imageFitter.aspectMode = whole ? WholeImage : _croppedImage;
+            _imageIsWhole = whole;
         }
+    }
+
+    /// <summary>
+    /// Mantiene los fondos de las piezas llegando al borde de la pantalla y, detrás de la imagen
+    /// entera, una copia difuminada que la cubre en vez de las barras negras. Se llama en cada
+    /// fotograma porque el juego cambia la imagen y esconde piezas sin avisar.
+    /// </summary>
+    public void RefreshDecoration()
+    {
+        _backgrounds ??= BackgroundPaths.Select(Extend).OfType<ExtendedBackground>().ToList();
+        foreach (var background in _backgrounds)
+        {
+            background.Refresh();
+        }
+
+        RefreshBackdrop();
+    }
+
+    private ExtendedBackground? Extend(string path)
+    {
+        var found = Find(path);
+        var image = found == null ? null : found.GetComponent<Image>();
+        var parts = Centered.Where(part => found != null && found.IsChildOf(part.Rect)).ToArray();
+        return image == null || parts.Length == 0 ? null : new ExtendedBackground(image, parts[0]);
+    }
+
+    private void RefreshBackdrop()
+    {
+        // no se crea nada mientras la imagen cubra la pantalla por sí sola
+        if (_image is null || _imageFitter is null || (_backdrop is null && !_imageIsWhole))
+        {
+            return;
+        }
+
+        _backdrop ??= new BlurredBackdrop(_image, _imageFitter);
+        _backdrop.Refresh(_imageIsWhole);
+    }
+
+    public void ReleaseBackdrop()
+    {
+        _backdrop?.Release();
+        _backdrop = null;
     }
 }

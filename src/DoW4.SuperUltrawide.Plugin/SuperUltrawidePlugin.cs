@@ -46,7 +46,8 @@ public sealed class SuperUltrawidePlugin : BasePlugin
     {
         Log.LogInfo($"{CenteredInterface} en {config.AspectText}; hud: {State(config.IsEnabled(UiFeature.Hud))}; "
             + $"menús: {State(config.IsEnabled(UiFeature.Menus))}; pintor: {State(config.IsEnabled(UiFeature.ArmyPainter))}; "
-            + $"pantallas de carga: {State(config.IsEnabled(UiFeature.LoadingScreens))}");
+            + $"pantallas de carga: {State(config.IsEnabled(UiFeature.LoadingScreens))}; "
+            + $"mapa de campaña: {State(config.IsEnabled(UiFeature.CampaignMap))}");
         if (config.CentersInterface)
         {
             TryInstall(CenteredInterface, () => CenteredWindowsPatch.Install(harmony, Log, config));

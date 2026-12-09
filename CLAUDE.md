@@ -18,20 +18,20 @@ Es un mod propio, con código nuestro, pensado para publicarse a la comunidad.
 3. **Cinemáticas**: los vídeos pregrabados se ven completos, al mayor tamaño posible, con barras
    laterales en vez de recortados. Si existen escenas en tiempo real, se les aplica Hor+.
 4. **Unidad del pintor de ejércitos y fondo del menú principal**: Hor+ en su cámara, porque salen con demasiado zoom.
-5. **Pantallas de carga**: texto y barra dentro del área centrada e ilustración entera, con barras laterales.
+5. **Pantallas de carga**: texto y barra dentro del área centrada e ilustración entera, sobre una copia difuminada suya.
 
 Fuera de alcance salvo petición expresa: desbloqueo de resoluciones (ya admite 5120×1440) y opciones que nadie haya pedido.
 
 ## Fases
 
-Cada fase termina con algo que el usuario puede probar en el juego. **Fase actual: 3; de la 2 queda el mapa de campaña.**
+Cada fase termina con algo que el usuario puede probar en el juego. **Fase actual: 3.**
 
 1. **Cimientos y cinemáticas** (cerrada el 2026-12-05): cargador propio, esqueleto con CI, `Core` con
    tests, plugin mínimo y vídeos pregrabados completos. Verificado con capturas del prólogo a 5120×1440.
 2. **Interfaz centrada**
    - HUD de partida en todas las facciones; menús, mapa de campaña e interfaz del pintor, con aspecto
      objetivo ajustable y un interruptor por funcionalidad.
-   - Verificado con capturas: HUD en las cuatro facciones, menús y pintor. Falta el mapa de campaña.
+   - Verificado con capturas: HUD en las cuatro facciones, menús y pintor. El mapa de campaña se centra a ciegas.
 3. **Cámaras y publicación**
    - Hor+ en la unidad del pintor y el fondo del menú y pantallas de carga (verificado con capturas).
    - Fallo seguro en cada parche y aviso de build no probada.
@@ -62,8 +62,8 @@ Interfaz (verificado en el juego):
   (`RectMask2D`), porque el juego esconde paneles deslizándolos fuera de la pantalla.
 - La lista blanca `UiWindows` (`Core`) decide qué ventanas se centran; tres siguen sin verse en el juego.
 - A 32:9 el juego usa su diseño de 21:9 (`GraphicSettingsManager.UpdateAspectRatio`) y no centra nada.
-- `LoadingMenu` (pantalla de carga): fondo negro a pantalla completa que no se toca; el texto, la barra y la lista de
-  jugadores van al área y la ilustración (16:10, `AspectRatioFitter`) pasa a `FitInParent`. `LoadingCrusadeMenu` no se ha visto.
+- `LoadingMenu` (pantalla de carga): el texto, la barra y la lista de jugadores van al área; la ilustración (16:10) pasa a
+  `FitInParent` sobre una copia difuminada (`BlurredBackdrop`) y los degradados llegan al borde real (`ExtendedBackground`).
 
 Cámaras (verificado en el juego; todas físicas, con sensor 24,89×18,66):
 
@@ -124,7 +124,7 @@ tools/Install-Loader.ps1               monta el cargador en la carpeta del juego
 - `Core` nunca lanza: ante datos inválidos devuelve la entrada sin cambios, que equivale a no tocar nada.
 - `Plugin` solo lee el estado del juego, llama a `Core` y aplica el resultado. Sin lógica propia. Si Unity
   ya ofrece el modo exacto (como `FitInside` en los vídeos), se usa tal cual, sin pasar por `Core`.
-- Cada funcionalidad se desactiva desde la configuración; la interfaz, por grupos (HUD, menús, pintor, pantallas de carga), y las cámaras, una a una.
+- Cada funcionalidad se desactiva desde la configuración; la interfaz, por grupos (HUD, menús, pintor, pantallas de carga, mapa de campaña), y las cámaras, una a una.
 - Nada de 32:9 ni 21:9 escritos a fuego: se calcula desde la resolución real y el aspecto objetivo.
 - Fallo seguro: si un parche no encuentra su objetivo, se registra un aviso y esa funcionalidad se
   desactiva. El mod nunca debe tirar el juego.
@@ -195,5 +195,5 @@ abierto). Se lanza con `steam://rungameid/2272360`; la configuración queda en `
 Borrar cada una cuando se resuelva.
 
 - ¿Dónde caen los rótulos (*chyrons*) de los vídeos ahora que hay barras laterales? No se ha visto ninguno.
-- Mapa de campaña: su cámara ya recibe Hor+ (es la del menú). Falta verlo y centrar su interfaz.
+- Mapa de campaña (*Crusade* en el código): no se ha visto. `Crusade`, `CrusadeSelection`, `CrusadeInGameMenu` y `LoadingCrusadeMenu` se centran a ciegas.
 - El botón de captura del pintor está deshabilitado en esta build: cuando funcione, ver si le afecta el Hor+.
