@@ -180,8 +180,7 @@ dotnet test                         # tests de la lógica (Core)
 ```
 
 La lógica (aspectos, Hor+, colocación) vive en `Core`, sin dependencias y con tests; `Plugin` solo
-lee el estado del juego y aplica el resultado. [CLAUDE.md](CLAUDE.md) recoge la arquitectura y lo
-que se sabe del juego.
+lee el estado del juego y aplica el resultado.
 
 ## Licencia y créditos
 
