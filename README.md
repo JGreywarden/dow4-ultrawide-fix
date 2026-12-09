@@ -44,58 +44,62 @@ Además:
 
 ## Instalación
 
-Son cinco pasos y no hay que instalar nada más: el zip lo trae todo.
+El zip lo trae todo: el mod y el cargador que necesita ([BepInEx](https://github.com/BepInEx/BepInEx)
+6, con un ajuste imprescindible para este juego). No hay que instalar nada más ni tocar archivos del juego.
 
-1. **Descarga el zip.** Entra en la
-   [última versión](https://github.com/JGreywarden/dow4-ultrawide-fix/releases/latest) y descarga
-   el archivo `DoW4.SuperUltrawide-<versión>.zip`.
-2. **Cierra el juego** si lo tienes abierto.
-3. **Abre la carpeta del juego.** En Steam, haz clic derecho en *Dawn of War IV* →
-   **Administrar** → **Ver archivos locales**. Se abre una carpeta; dentro hay otra llamada
-   `DawnOfWar4`: **ábrela**. Sabrás que es la correcta porque dentro está el archivo `DawnOfWar4.exe`.
-4. **Copia el contenido del zip a esa carpeta.** Abre el zip con doble clic, pulsa `Ctrl + A` para
-   seleccionarlo todo y `Ctrl + C` para copiarlo. Vuelve a la carpeta del paso 3 y pulsa `Ctrl + V`.
-5. **Abre el juego** desde Steam, como siempre.
+### Paso a paso
 
-**Comprueba que está bien puesto:** el archivo `winhttp.dll` tiene que estar en la misma carpeta que
-`DawnOfWar4.exe`, uno al lado del otro. Si no lo está, el mod no hará nada.
+1. **Descarga** `DoW4.SuperUltrawide-<versión>.zip` de la
+   [última versión](https://github.com/JGreywarden/dow4-ultrawide-fix/releases/latest) y cierra el
+   juego si lo tienes abierto.
+2. **Abre la carpeta del juego**: en Steam, clic derecho en el juego → **Administrar** →
+   **Ver archivos locales**.
+3. **Entra en la carpeta `DawnOfWar4`** que hay dentro: la que contiene `DawnOfWar4.exe`. Todo va
+   ahí, no en la carpeta de fuera.
+4. **Copia ahí todo el contenido del zip.** Al terminar debe quedar así:
 
-```
-DawnOfWar4\
-├── DawnOfWar4.exe                  ← ya estaba (es del juego)
-├── winhttp.dll                     ← nuevo
-├── doorstop_config.ini             ← nuevo
-├── .doorstop_version               ← nuevo
-├── DoW4.SuperUltrawide-LEEME.txt   ← nuevo (estas instrucciones)
-├── dotnet\                         ← nueva
-└── BepInEx\                        ← nueva
-```
+   ```
+   DawnOfWar4\
+   ├── DawnOfWar4.exe                  ← del juego, ya estaba
+   ├── winhttp.dll                     ← del zip
+   ├── doorstop_config.ini             ← del zip
+   ├── .doorstop_version               ← del zip
+   ├── DoW4.SuperUltrawide-LEEME.txt   ← del zip (estas mismas instrucciones)
+   ├── dotnet\                         ← del zip
+   └── BepInEx\                        ← del zip
+   ```
+
+5. **Arranca el juego** desde Steam, como siempre.
 
 > [!WARNING]
-> **No uses «Extraer todo» de Windows.** Crea una carpeta nueva con el nombre del zip y mete los
-> archivos dentro, donde no sirven. Si ya lo has hecho, abre esa carpeta, selecciona todo lo que
-> contiene y muévelo junto a `DawnOfWar4.exe`.
+> **«Extraer todo» de Windows crea una carpeta nueva** con el nombre del zip, y así el mod no
+> carga. Abre el zip, selecciona todo su contenido y arrástralo a la carpeta, o usa «Extraer aquí»
+> de 7-Zip o WinRAR. La comprobación es sencilla: `winhttp.dll` tiene que estar justo al lado de
+> `DawnOfWar4.exe`.
 
-### La primera vez que abras el juego
+### El primer arranque
 
 > [!IMPORTANT]
-> **Tarda un par de minutos en aparecer. Es normal: espera y no cierres nada.**
+> **El primer arranque tarda un par de minutos** en mostrar el juego: el cargador lo está
+> preparando. Es normal, no lo cierres.
 
-- Hace falta **conexión a internet**, solo esta primera vez.
-- Puede aparecer **una ventana negra con texto**. Déjala abierta: si la cierras, se cierra el juego.
-- Puede que **el juego se cierre solo** al llegar al menú. Ábrelo otra vez y ya funcionará.
-
-Lo mismo ocurre la primera vez que abras el juego después de cada actualización suya.
+- **Necesita internet**: el cargador descarga unas bibliotecas de Unity.
+- **Puede abrirse una ventana negra con texto.** Es la consola del cargador; si la cierras, se
+  cierra el juego. Se puede ocultar poniendo `Enabled = false` en la sección `[Logging.Console]` de
+  `BepInEx\config\BepInEx.cfg`.
+- **Puede que el juego se cierre solo al llegar al menú.** Vuelve a abrirlo y ya irá normal.
+- Todo esto se repite la primera vez que arrancas **después de cada actualización del juego**.
 
 ### Cómo saber si funciona
 
-En el menú principal, los botones aparecen agrupados en el centro de la pantalla en vez de pegados
-a los bordes.
+En una pantalla 32:9, los botones del menú principal aparecen agrupados en el centro en vez de
+pegados a los bordes. Además, tras arrancar existe `BepInEx\LogOutput.log`, con una línea como
+`DoW4 Super Ultrawide 1.0.0; build del juego: …`.
 
 ### Actualizar el mod
 
-Repite los pasos de la instalación con el zip nuevo y, cuando Windows pregunte, elige
-**reemplazar los archivos**. Tu configuración se conserva.
+Copia el contenido del zip nuevo encima del anterior y acepta reemplazar los archivos. Tu
+configuración (`DoW4.SuperUltrawide.cfg`) se conserva.
 
 ## Configuración
 
