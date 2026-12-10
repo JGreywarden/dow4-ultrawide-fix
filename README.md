@@ -39,7 +39,7 @@ Además:
 
 - *Warhammer 40,000: Dawn of War IV* en Steam, en Windows de 64 bits.
 - Conexión a internet en el primer arranque: el cargador descarga unas bibliotecas de Unity.
-- Probado con la build `7037.119288` del juego a 5120×1440. Con otra build el mod avisa en el
+- Probado con la build `7087.119646` del juego a 5120×1440. Con otra build el mod avisa en el
   registro y lo normal es que siga funcionando.
 
 ## Instalación
@@ -94,7 +94,7 @@ El zip lo trae todo: el mod y el cargador que necesita ([BepInEx](https://github
 
 En una pantalla 32:9, los botones del menú principal aparecen agrupados en el centro en vez de
 pegados a los bordes. Además, tras arrancar existe `BepInEx\LogOutput.log`, con una línea como
-`DoW4 Super Ultrawide 1.0.0; build del juego: …`.
+`DoW4 Super Ultrawide 1.0.1; build del juego: …`.
 
 ### Actualizar el mod
 
