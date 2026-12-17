@@ -33,6 +33,7 @@ public class GameBuildTests
     [InlineData(ReferenceBuild)]
     [InlineData("7037.119288")]
     [InlineData("7087.119646")]
+    [InlineData("7153.120364")]
     public void VerifiedBuildsAreTested(string build)
     {
         Assert.True(GameBuild.IsTested(build));
